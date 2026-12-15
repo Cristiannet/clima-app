@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clima actual</title>
+</head>
+<body>
+  <h1>Clima actual</h1>
+  <input id="ciudad" placeholder="Escriba una ciudad">
+  <button id="consultar">Consultar</button>
+  <p id="resultado"></p>
+
+  <script type="module">
+    import { getWeather } from "./getWeather.js";
+
+    document.getElementById("consultar").addEventListener("click", async () => {
+      const salida = document.getElementById("resultado");
+      salida.textContent = "Consultando...";
+      try {
+        const temperatura = await getWeather(document.getElementById("ciudad").value);
+        salida.textContent = `Temperatura actual: ${temperatura} °C`;
+      } catch (err) {
+        salida.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
