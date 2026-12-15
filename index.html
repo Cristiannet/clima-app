@@ -9,35 +9,30 @@
 
     body {
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      padding: 32px 16px;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: linear-gradient(160deg, #4facfe 0%, #00c6fb 50%, #a8edea 100%);
+      background-attachment: fixed;
       color: #1f2d3d;
-      transition: background 0.6s;
     }
-    body.calor { background: linear-gradient(160deg, #ff9a44 0%, #fc6076 100%); }
-    body.frio  { background: linear-gradient(160deg, #3a7bd5 0%, #8e9eab 100%); }
 
-    .tarjeta {
-      width: 100%;
-      max-width: 400px;
-      padding: 36px 28px;
+    .contenedor { width: 100%; max-width: 980px; margin: 0 auto; }
+
+    .encabezado {
+      max-width: 520px;
+      margin: 0 auto 24px;
+      padding: 28px 24px;
       text-align: center;
       background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(10px);
       border-radius: 24px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
     }
-
-    .icono { font-size: 56px; line-height: 1; }
-    h1 { margin: 10px 0 4px; font-size: 2rem; letter-spacing: -0.5px; }
-    .subtitulo { margin-bottom: 24px; color: #5b6b7c; font-size: 0.95rem; }
+    .icono { font-size: 52px; line-height: 1; }
+    h1 { margin: 8px 0 4px; font-size: 2rem; letter-spacing: -0.5px; }
+    .subtitulo { margin-bottom: 20px; color: #5b6b7c; font-size: 0.95rem; }
 
     form { display: flex; gap: 8px; }
-
     input {
       flex: 1;
       min-width: 0;
@@ -49,7 +44,6 @@
       transition: border-color 0.2s;
     }
     input:focus { border-color: #4facfe; }
-
     button {
       padding: 14px 20px;
       font-size: 1rem;
@@ -64,83 +58,155 @@
     button:hover { background: #1558c0; }
     button:active { transform: scale(0.97); }
     button:disabled { background: #9db8e0; cursor: wait; }
+    .ayuda { margin-top: 10px; font-size: 0.8rem; color: #8493a3; }
 
-    #resultado { margin-top: 28px; min-height: 120px; }
-    .ciudad { font-size: 1.2rem; font-weight: 600; text-transform: capitalize; }
-    .temperatura { margin-top: 4px; font-size: 4.5rem; font-weight: 700; line-height: 1.1; }
-    .descripcion { margin-top: 6px; color: #5b6b7c; }
-    .error { color: #c0392b; font-weight: 500; }
-    .cargando { color: #5b6b7c; }
+    #resultados {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    #resultados > .aviso { grid-column: 1 / -1; text-align: center; color: #fff; font-weight: 500; }
 
-    footer { margin-top: 24px; font-size: 0.75rem; color: #8493a3; }
+    .ciudad-tarjeta {
+      padding: 24px 20px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+    }
+    .ciudad-tarjeta.con-error { border-left: 6px solid #c0392b; }
+    .nombre { font-size: 1.2rem; font-weight: 700; }
+    .pais { color: #5b6b7c; font-size: 0.85rem; }
+    .principal { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 4px; }
+    .temperatura { font-size: 3.6rem; font-weight: 700; line-height: 1; }
+    .emoji-grande { font-size: 3.2rem; line-height: 1; }
+    .condicion { color: #5b6b7c; margin-bottom: 14px; }
+    .error { color: #c0392b; font-weight: 500; margin-top: 8px; }
+
+    .detalles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .detalle { padding: 8px 4px; text-align: center; background: #eef5fc; border-radius: 12px; }
+    .detalle .valor { font-weight: 700; font-size: 0.95rem; }
+    .detalle .etiqueta { font-size: 0.7rem; color: #5b6b7c; }
+
+    .pronostico { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .dia { padding: 8px 2px; text-align: center; border-radius: 12px; font-size: 0.75rem; }
+    .dia:first-child { background: #eef5fc; }
+    .dia .nombre-dia { font-weight: 700; text-transform: capitalize; }
+    .dia .emoji { font-size: 1.4rem; margin: 2px 0; }
+    .dia .max { font-weight: 700; }
+    .dia .min { color: #8493a3; }
+    .dia .lluvia { color: #1f6feb; font-size: 0.7rem; }
+
+    footer { margin-top: 28px; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.9); }
     footer a { color: inherit; }
   </style>
 </head>
 <body>
-  <main class="tarjeta">
-    <div class="icono">🌤️</div>
-    <h1>Clima Hoy</h1>
-    <p class="subtitulo">Consulte la temperatura actual de cualquier ciudad</p>
+  <div class="contenedor">
+    <header class="encabezado">
+      <div class="icono">🌤️</div>
+      <h1>Clima Hoy</h1>
+      <p class="subtitulo">Temperatura, detalles y pronóstico de 5 días</p>
 
-    <form id="formulario">
-      <input id="ciudad" placeholder="Ej: Bogotá, Tokio, Madrid" autocomplete="off" aria-label="Ciudad">
-      <button id="consultar" type="submit">Buscar</button>
-    </form>
+      <form id="formulario">
+        <input id="ciudad" placeholder="Ej: Bogotá, Tokio, Madrid" autocomplete="off" aria-label="Ciudades">
+        <button id="consultar" type="submit">Buscar</button>
+      </form>
+      <p class="ayuda">Puede consultar hasta 5 ciudades a la vez, separadas por comas.</p>
+    </header>
 
-    <div id="resultado" aria-live="polite"></div>
+    <main id="resultados" aria-live="polite"></main>
 
     <footer>Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></footer>
-  </main>
+  </div>
 
   <script type="module">
-    import { getWeather } from "./getWeather.js";
+    import { getWeatherMultiple, descripcionClima } from "./getWeather.js";
 
     const formulario = document.getElementById("formulario");
     const campo = document.getElementById("ciudad");
     const boton = document.getElementById("consultar");
-    const salida = document.getElementById("resultado");
+    const salida = document.getElementById("resultados");
 
-    function describir(t) {
-      if (t >= 28) return { icono: "🔥", texto: "Hace mucho calor", clase: "calor" };
-      if (t >= 20) return { icono: "☀️", texto: "Clima cálido", clase: "" };
-      if (t >= 12) return { icono: "⛅", texto: "Clima templado", clase: "" };
-      if (t >= 5)  return { icono: "🌥️", texto: "Hace frío", clase: "frio" };
-      return { icono: "❄️", texto: "Hace mucho frío", clase: "frio" };
+    function el(etiqueta, clase, texto) {
+      const nodo = document.createElement(etiqueta);
+      if (clase) nodo.className = clase;
+      if (texto !== undefined) nodo.textContent = texto;
+      return nodo;
     }
 
-    function mostrarTexto(clase, texto) {
-      salida.replaceChildren();
-      const p = document.createElement("p");
-      p.className = clase;
-      p.textContent = texto;
-      salida.appendChild(p);
+    const redondear = (n) => (typeof n === "number" ? Math.round(n * 10) / 10 : "–");
+
+    function detalle(valor, etiqueta) {
+      const caja = el("div", "detalle");
+      caja.append(el("div", "valor", valor), el("div", "etiqueta", etiqueta));
+      return caja;
+    }
+
+    function nombreDia(fecha, indice) {
+      if (indice === 0) return "Hoy";
+      return new Date(`${fecha}T12:00:00`).toLocaleDateString("es", { weekday: "short" });
+    }
+
+    function tarjetaCiudad(resultado) {
+      const tarjeta = el("article", "ciudad-tarjeta");
+
+      if (resultado.error) {
+        tarjeta.classList.add("con-error");
+        tarjeta.append(el("div", "nombre", resultado.consulta), el("p", "error", resultado.error));
+        return tarjeta;
+      }
+
+      const { ciudad, pais, actual, pronostico } = resultado.datos;
+      const clima = descripcionClima(actual.codigo);
+
+      tarjeta.append(el("div", "nombre", ciudad), el("div", "pais", pais));
+
+      const principal = el("div", "principal");
+      principal.append(el("div", "temperatura", `${redondear(actual.temperatura)} °C`), el("div", "emoji-grande", clima.icono));
+      tarjeta.append(principal, el("div", "condicion", clima.texto));
+
+      const detalles = el("div", "detalles");
+      detalles.append(
+        detalle(actual.humedad === null ? "–" : `${actual.humedad} %`, "💧 Humedad"),
+        detalle(actual.viento === null ? "–" : `${redondear(actual.viento)} km/h`, "💨 Viento"),
+        detalle(actual.precipitacion === null ? "–" : `${redondear(actual.precipitacion)} mm`, "🌧️ Lluvia")
+      );
+      tarjeta.append(detalles);
+
+      const semana = el("div", "pronostico");
+      pronostico.forEach((dia, i) => {
+        const caja = el("div", "dia");
+        caja.append(
+          el("div", "nombre-dia", nombreDia(dia.fecha, i)),
+          el("div", "emoji", descripcionClima(dia.codigo).icono),
+          el("div", "max", `${Math.round(dia.maxima)}°`),
+          el("div", "min", `${Math.round(dia.minima)}°`),
+          el("div", "lluvia", dia.precipitacion ? `${redondear(dia.precipitacion)} mm` : "")
+        );
+        semana.append(caja);
+      });
+      tarjeta.append(semana);
+
+      return tarjeta;
+    }
+
+    function mostrarAviso(texto) {
+      salida.replaceChildren(el("p", "aviso", texto));
     }
 
     formulario.addEventListener("submit", async (evento) => {
       evento.preventDefault();
-      const ciudad = campo.value.trim();
+      const ciudades = campo.value.split(",");
 
       boton.disabled = true;
-      document.body.className = "";
-      mostrarTexto("cargando", "Consultando...");
+      mostrarAviso("Consultando...");
 
       try {
-        const temperatura = await getWeather(ciudad);
-        const info = describir(temperatura);
-        document.body.className = info.clase;
-
-        salida.replaceChildren();
-        const crear = (clase, texto) => {
-          const el = document.createElement("div");
-          el.className = clase;
-          el.textContent = texto;
-          salida.appendChild(el);
-        };
-        crear("ciudad", `${info.icono} ${ciudad}`);
-        crear("temperatura", `${Math.round(temperatura * 10) / 10} °C`);
-        crear("descripcion", info.texto);
+        const resultados = await getWeatherMultiple(ciudades);
+        salida.replaceChildren(...resultados.map(tarjetaCiudad));
       } catch (error) {
-        mostrarTexto("error", error.message);
+        mostrarAviso(error.message);
       } finally {
         boton.disabled = false;
       }
